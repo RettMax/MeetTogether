@@ -101,6 +101,36 @@ async function sendToUser(env, uid, payload) {
   }
   return { sent, removed, failed };
 }
+async function notifyMeeting(request, env) {
+  const ctx = await authContext(request);
+  const body = await request.json();
+  const groupId = String(body.groupId || "");
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(groupId)) throw new Error("Ungültige Gruppe.");
+  const groupDoc = await firestoreGet(ctx, "groups/" + encodeURIComponent(groupId));
+  const fields = groupDoc.fields || {};
+  const memberIds = fieldStrings(fields, "memberIds");
+  if (!memberIds.includes(ctx.uid) || fieldString(fields, "createdBy") !== ctx.uid) {
+    throw new Error("Nur der Gruppenersteller kann Treffen-Benachrichtigungen auslösen.");
+  }
+  const groupName = fieldString(fields, "name") || "deiner Gruppe";
+  const title = String(body.meetingTitle || "").trim().slice(0, 100);
+  const date = String(body.date || "");
+  const start = String(body.start || "");
+  const end = String(body.end || "");
+  const place = String(body.place || "").trim().slice(0, 100);
+  const action = body.action === "updated" ? "bearbeitetes Gruppentreffen" : "neues Gruppentreffen";
+  if (!title || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(start) || !/^\\d{2}:\\d{2}$/.test(end)) {
+    throw new Error("Ungültige Treffen-Daten.");
+  }
+  const recipients = memberIds.filter(id => id !== ctx.uid);
+  const payload = {
+    title: body.action === "updated" ? "Gruppentreffen geändert" : "Neues Gruppentreffen",
+    body: groupName + ": " + title + " am " + date + " von " + start + " bis " + end + " Uhr" + (place ? " · " + place : ""),
+    url: "./"
+  };
+  const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, payload)));
+  return { ok: true, action, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0) };
+}
 async function notifyGroup(request, env) {
   const ctx = await authContext(request);
   const body = await request.json();
@@ -131,14 +161,14 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST" || origin !== ALLOWED_ORIGIN) return json({ error: "Not allowed" }, 403, origin);
     const path = new URL(request.url).pathname;
-    if (path === "/push/subscribe" || path === "/push/notify-group") {
+    if (path === "/push/subscribe" || path === "/push/notify-group" || path === "/push/notify-meeting") {
       try {
         if (!env.PUSH_SUBSCRIPTIONS || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT) {
           return json({ error: "Push-Dienst ist noch nicht vollständig konfiguriert." }, 503, origin);
         }
         const result = path === "/push/subscribe"
           ? await saveSubscription(request, env)
-          : await notifyGroup(request, env);
+          : path === "/push/notify-meeting" ? await notifyMeeting(request, env) : await notifyGroup(request, env);
         return json(result, 200, origin);
       } catch (error) {
         return json({ error: error.message || "Push-Anfrage fehlgeschlagen." }, 400, origin);
