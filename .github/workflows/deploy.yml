@@ -48,6 +48,13 @@ jobs:
           node -e "require('fs').writeFileSync('icloud-config.js', 'export const icloudProxyUrl = ' + JSON.stringify('https://meettogether-icloud-proxy.helmhold-max.workers.dev') + ';\\n')"
           node --check icloud-config.js
           grep -F 'https://meettogether-icloud-proxy.helmhold-max.workers.dev' icloud-config.js
+      - name: Generate PNG app icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 180 -h 180 -o icons/meettogether-180.png icons/meettogether.svg
+          rsvg-convert -w 192 -h 192 -o icons/meettogether-192.png icons/meettogether.svg
+          rsvg-convert -w 512 -h 512 -o icons/meettogether-512.png icons/meettogether.svg
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
