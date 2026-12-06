@@ -1,22 +1,32 @@
-# MeetTogether – Demo
+# MeetTogether
 
-## Start
-Öffne `index.html` in einem aktuellen Browser oder veröffentliche den Ordner auf GitHub Pages.
+Responsive calendar coordination app using Firebase Authentication and Cloud Firestore, deployed via GitHub Pages.
 
-## Enthalten
-- Responsive Light-Mode-Oberfläche
-- Freundesgruppen lokal anlegen
-- Eigene Termine manuell erfassen und löschen
-- Kalendertermine aus `.ics`-Dateien importieren (Apple Kalender, Google Kalender oder kompatible Apps)
-- Verfügbarkeitsfenster für alle / Mehrheit / mindestens 50 % berechnen
-- Daten lokal im Browser via `localStorage` speichern
+## GitHub setup
+1. Add repository secret `FIREBASE_AUTH` containing the Firebase web config as JSON, e.g. `{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}`. The build also accepts the object-literal shape copied from Firebase Console.
+2. In Firebase Console, enable **Authentication → Email/Password**.
+3. Create a Cloud Firestore database and publish `firestore.rules` from this repository in the Firestore Rules tab.
+4. Add the GitHub Pages domain (for example `rettmax.github.io`) to Firebase Authentication → Settings → Authorized domains.
+5. In GitHub, set Pages deployment source to **GitHub Actions**. Pushes to `main` deploy automatically.
 
-## Wichtige Einschränkung
-Das ist ein funktionsfähiger Frontend-Prototyp mit Demo-Mitgliedern und lokalem Datenbestand, aber noch keine echte Multi-User-Anwendung. Google-/Apple-OAuth, automatische Synchronisierung, Einladungslinks, serverseitige Speicherung und echte Verfügbarkeitsdaten von Freunden benötigen einen Backend-Dienst (z. B. Firebase) und korrekt konfigurierte OAuth-Clients. Kalenderpasswörter dürfen niemals im Frontend gespeichert werden.
+## Features
+- Email/password registration and login with Firebase Authentication
+- User profiles stored in Firestore
+- Group creation with generated invitation codes
+- Cloud-saved private calendar events
+- Busy intervals published separately from private event titles
+- Group availability calculation for all / majority / at least 50%
+- ICS import from Google Calendar, Apple Calendar and compatible Android calendar apps
+- Shared group event proposals stored in Firestore
 
-## Nächste Ausbaustufe
-1. Firebase Authentication für Nutzerkonten
-2. Firestore für Gruppen, Einladungen und Verfügbarkeitsdaten
-3. Google Calendar OAuth + Calendar API
-4. Apple iCloud-Anbindung über einen sicheren Server/CalDAV-Flow (keine iCloud-Zugangsdaten im Browser)
-5. Datenschutz-/Freigabemodell: nur Busy/Free übertragen, keine privaten Termintitel
+## Calendar provider sync
+ICS import is implemented. Live Google Calendar synchronization requires an OAuth client ID, consent-screen configuration and Calendar API enablement. iCloud live synchronization requires a secure server-side CalDAV integration; never request or store users' Apple ID passwords in the browser. The `FIREBASE_AUTH` secret contains Firebase web-app config only and does not provide calendar provider credentials.
+
+## Invite codes
+Groups currently generate an invite code, but a polished join-by-code screen and trusted redemption endpoint are not yet wired into the main user interface. Production invite redemption should be implemented through a Cloud Function with validation, throttling and explicit consent. Avoid exposing arbitrary group membership updates to untrusted clients.
+
+## Security
+- Calendar event titles remain private under each user's own Firestore path.
+- Group availability reads only date/start/end busy intervals.
+- Review Firestore rules in the Rules Playground before inviting other users.
+- Firebase web config is project-identifying configuration, not a server-side credential. Protect data with Firestore Rules, authorized domains, API key restrictions and App Check.
