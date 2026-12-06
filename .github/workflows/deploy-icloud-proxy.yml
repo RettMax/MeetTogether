@@ -1,6 +1,10 @@
 name: Deploy iCloud calendar proxy
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'cloudflare/worker.js'
+      - '.github/workflows/deploy-icloud-proxy.yml'
 jobs:
   deploy:
     runs-on: ubuntu-latest
