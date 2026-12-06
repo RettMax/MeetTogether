@@ -7,15 +7,20 @@ self.addEventListener('push', event => {
     icon: './icons/icon-192.svg',
     badge: './icons/icon-192.svg',
     tag: data.tag || 'meettogether',
-    data: { url: data.url || './' }
+    data: { url: data.url || self.registration.scope }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || './', self.location.origin).href;
-  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const client of list) if (client.url.startsWith(self.location.origin) && 'focus' in client) return client.focus();
+  const target = new URL(event.notification.data?.url || self.registration.scope, self.registration.scope).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async list => {
+    for (const client of list) {
+      if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
+        if (client.url !== target && 'navigate' in client) await client.navigate(target);
+        return client.focus();
+      }
+    }
     return clients.openWindow ? clients.openWindow(target) : undefined;
   }));
 });
