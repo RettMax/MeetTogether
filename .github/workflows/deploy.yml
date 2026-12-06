@@ -39,8 +39,10 @@ jobs:
           for (const key of ['apiKey','authDomain','projectId','appId']) {
             if (typeof config[key] !== 'string' || !config[key]) throw new Error('FIREBASE_AUTH missing ' + key);
           }
-          fs.writeFileSync('firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';\\n');
+          fs.writeFileSync('firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';' + String.fromCharCode(10));
           NODE
+          test -s firebase-config.js || { echo 'firebase-config.js was not generated'; exit 1; }
+          node --check firebase-config.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
