@@ -118,14 +118,14 @@ async function notifyMeeting(request, env) {
   const start = String(body.start || "");
   const end = String(body.end || "");
   const place = String(body.place || "").trim().slice(0, 100);
-  const action = body.action === "updated" ? "bearbeitetes Gruppentreffen" : "neues Gruppentreffen";
+  const action = body.action === "deleted" ? "gelöschtes Gruppentreffen" : body.action === "updated" ? "bearbeitetes Gruppentreffen" : "neues Gruppentreffen";
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
     throw new Error("Ungültige Treffen-Daten.");
   }
   const recipients = memberIds.filter(id => id !== ctx.uid);
   const payload = {
-    title: body.action === "updated" ? "Gruppentreffen geändert" : "Neues Gruppentreffen",
-    body: groupName + ": " + title + " am " + date + " von " + start + " bis " + end + " Uhr" + (place ? " · " + place : ""),
+    title: body.action === "deleted" ? "Gruppentreffen abgesagt" : body.action === "updated" ? "Gruppentreffen geändert" : "Neues Gruppentreffen",
+    body: groupName + ": " + title + (body.action === "deleted" ? " am " + date + " wurde abgesagt." : " am " + date + " von " + start + " bis " + end + " Uhr" + (place ? " · " + place : "")),
     url: "/MeetTogether/"
   };
   const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, payload)));
