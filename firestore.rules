@@ -23,7 +23,7 @@ service cloud.firestore {
         && request.resource.data.memberIds.hasAll(resource.data.memberIds)
         && request.resource.data.memberIds.size() <= resource.data.memberIds.size() + 1;
       allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
-      match /proposals/{proposalId} {
+      match /meetings/{meetingId} {\n        allow read: if memberOf(groupId);\n        allow create: if memberOf(groupId) && get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy == request.auth.uid && request.resource.data.createdBy == request.auth.uid;\n        allow update, delete: if memberOf(groupId) && get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy == request.auth.uid;\n      }\n      match /proposals/{proposalId} {
         allow read, create: if memberOf(groupId);
         allow update, delete: if memberOf(groupId) && resource.data.createdBy == request.auth.uid;
       }
