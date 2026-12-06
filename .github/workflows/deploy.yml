@@ -43,6 +43,12 @@ jobs:
           NODE
           test -s firebase-config.js || { echo 'firebase-config.js was not generated'; exit 1; }
           node --check firebase-config.js
+      - name: Generate iCloud proxy configuration
+        env:
+          ICLOUD_PROXY_URL: \${{ vars.ICLOUD_PROXY_URL }}
+        run: |
+          node -e "require('fs').writeFileSync('icloud-config.js', 'export const icloudProxyUrl = ' + JSON.stringify(process.env.ICLOUD_PROXY_URL || '') + ';\\n')"
+          node --check icloud-config.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
