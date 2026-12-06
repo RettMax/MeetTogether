@@ -18,7 +18,7 @@
 <section class="page active" id="page-home"><div class="stats"><div class="stat"><div class="num" id="statGroups">0</div><div class="label">Aktive Gruppen</div><div class="hint">Gemeinsam planen</div></div><div class="stat"><div class="num" id="statFree">0</div><div class="label">Gute Zeitfenster</div><div class="hint">In den nächsten 7 Tagen</div></div><div class="stat"><div class="num" id="statPeople">0</div><div class="label">Freunde insgesamt</div><div class="hint">In deinen Gruppen</div></div></div><div class="grid"><div class="card"><div class="cardhead"><div><h2>Gemeinsame freie Zeit</h2><div class="muted small">Die besten Zeitfenster deiner Gruppen</div></div><div class="weeknav"><button onclick="shiftWeek(-1)">‹</button><strong id="weekLabel">Diese Woche</strong><button onclick="shiftWeek(1)">›</button></div></div><div class="availability" id="weekGrid"></div><div class="legend"><span><i class="dot green"></i>Alle können</span><span><i class="dot yellow"></i>Die meisten können</span><span><i class="dot gray"></i>Wenige können</span></div></div><div class="rightcol"><div class="card"><div class="cardhead"><h2>Deine Gruppen</h2><button class="btn soft" onclick="navigate('groups')">Alle ansehen</button></div><div id="homeGroups"></div></div><div class="card"><div class="cardhead"><h2>Nächste Vorschläge</h2><span class="pill">Automatisch</span></div><div id="suggestions"></div></div></div></div></section>
 <section class="page" id="page-calendar"><div class="card"><div class="cardhead"><div><h2>Verfügbarkeitsfinder</h2><div class="muted small">Wähle eine Gruppe und finde gemeinsame freie Zeiten.</div></div></div><div class="toolbar"><select id="groupSelect" onchange="renderCalendar()"></select><select id="threshold" onchange="renderCalendar()"><option value="all">Alle müssen können</option><option value="most" selected>Die meisten (mind. 60 %)</option><option value="half">Mindestens 50 %</option></select><input type="date" id="fromDate" onchange="renderCalendar()"><button class="btn" onclick="renderCalendar()">Zeiten finden</button></div><div class="notice">Nur Frei-/Belegt-Zeiten werden für die Terminfindung benötigt. Private Termintitel bleiben in deinem persönlichen Kalender verborgen.</div><div id="finderResults"></div></div></section>
 <section class="page" id="page-groups"><div class="card"><div class="cardhead"><div><h2>Deine Freundesgruppen</h2><div class="muted small">Erstelle Gruppen und teile sie per Einladungscode.</div></div><button class="btn" onclick="openModal('groupModal')">＋ Gruppe erstellen</button></div><div id="groupsList"></div></div></section>
-<section class="page" id="page-connect"><div class="grid"><div class="card"><div class="cardhead"><div><h2>Kalender verbinden</h2><div class="muted small">Importiere Kalendertermine als .ics-Datei.</div></div></div><div class="connectrow"><div class="providericon">G</div><div><strong>Google Kalender</strong><p>Exportiere deinen Kalender als .ics-Datei.</p></div><button class="btn secondary" onclick="document.getElementById('icsFile').click()">Importieren</button></div><div class="connectrow"><div class="providericon">●</div><div><strong>Apple Kalender / iCloud</strong><p>Exportiere deinen Kalender als .ics-Datei.</p></div><button class="btn secondary" onclick="document.getElementById('icsFile').click()">Importieren</button></div><div class="connectrow"><div class="providericon">A</div><div><strong>Android-Kalender</strong><p>Google- oder kompatiblen Kalender als .ics-Datei importieren.</p></div><button class="btn secondary" onclick="document.getElementById('icsFile').click()">Importieren</button></div><input type="file" id="icsFile" accept=".ics,text/calendar" hidden onchange="importICS(event)"><div class="notice"><b>Hinweis:</b> Die importierten Termine werden privat deinem Konto zugeordnet. In der Gruppe werden nur abgeleitete Verfügbarkeiten gespeichert. Für automatische Google-/iCloud-Synchronisierung müssen separate OAuth-/CalDAV-Anbindungen eingerichtet werden.</div></div><div class="card"><div class="cardhead"><h2>Meine Kalenderdaten</h2><span class="pill" id="eventCount">0 Termine</span></div><div id="myEvents"></div><button class="btn secondary" style="width:100%;margin-top:12px" onclick="openModal('eventModal')">＋ Termin manuell hinzufügen</button></div></div></section>
+<section class="page" id="page-connect"><div class="grid"><div class="card"><div class="cardhead"><div><h2>Kalender verbinden</h2><div class="muted small">Importiere einen bestimmten Monat aus einer Kalenderdatei.</div></div></div><div class="field"><label>Monat, den du importieren möchtest</label><input type="month" id="importMonth"></div><div class="connectrow"><div class="providericon">G</div><div><strong>Google Kalender</strong><p>Kalender als .ics-Datei exportieren und hier auswählen.</p></div><button class="btn secondary" onclick="startICSImport('google')">Importieren</button></div><div class="connectrow"><div class="providericon">●</div><div><strong>Apple Kalender / iCloud</strong><p>Apple-Kalenderdatei (.ics) auswählen. Wiederkehrende Termine werden mit importiert.</p></div><button class="btn secondary" onclick="startICSImport('apple')">Apple-Import</button></div><div class="connectrow"><div class="providericon">A</div><div><strong>Android-Kalender</strong><p>Google- oder kompatiblen Kalender als .ics-Datei importieren.</p></div><button class="btn secondary" onclick="startICSImport('android')">Importieren</button></div><input type="file" id="icsFile" accept=".ics,text/calendar" hidden onchange="importICS(event)"><div class="notice"><b>Hinweis:</b> Die importierten Termine werden privat deinem Konto zugeordnet. In der Gruppe werden nur abgeleitete Verfügbarkeiten gespeichert. Für automatische Google-/iCloud-Synchronisierung müssen separate OAuth-/CalDAV-Anbindungen eingerichtet werden.</div></div><div class="card"><div class="cardhead"><h2>Meine Kalenderdaten</h2><span class="pill" id="eventCount">0 Termine</span></div><div id="myEvents"></div><button class="btn secondary" style="width:100%;margin-top:12px" onclick="openModal('eventModal')">＋ Termin manuell hinzufügen</button></div></div></section>
 </main></div>
 <div class="modalback" id="groupModal"><div class="modal"><div class="modalhead"><h3>Neue Gruppe erstellen</h3><button class="x" onclick="closeModal('groupModal')">✕</button></div><div class="field"><label>Gruppenname</label><input id="groupName" placeholder="z. B. Wochenend-Crew"></div><div class="modalactions"><button class="btn secondary" onclick="closeModal('groupModal')">Abbrechen</button><button class="btn" onclick="createGroup()">Gruppe erstellen</button></div></div></div>
 <div class="modalback" id="eventModal"><div class="modal"><div class="modalhead"><h3>Termin hinzufügen</h3><button class="x" onclick="closeModal('eventModal')">✕</button></div><div class="field"><label>Bezeichnung</label><input id="eventTitle" placeholder="z. B. Arbeit / Training"></div><div class="field"><label>Datum</label><input type="date" id="eventDate"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Beginn</label><input type="time" id="eventStart" value="09:00"></div><div class="field"><label>Ende</label><input type="time" id="eventEnd" value="17:00"></div></div><div class="modalactions"><button class="btn secondary" onclick="closeModal('eventModal')">Abbrechen</button><button class="btn" onclick="addEvent()">Speichern</button></div></div></div><div class="toast" id="toast"></div>
@@ -69,7 +69,85 @@ async function publishAvailability(date,start,end){ // Publish only busy interva
 window.deleteEvent=async id=>{try{await deleteDoc(doc(db,'users',currentUser.uid,'events',id));await rebuildAvailability();}catch(e){toast('Termin konnte nicht gelöscht werden: '+e.message)}};
 async function rebuildAvailability(){const q=await getDocs(collection(db,'users',currentUser.uid,'events'));let batch=writeBatch(db);const old=await getDocs(collection(db,'users',currentUser.uid,'availability'));old.docs.forEach(d=>batch.delete(d.ref));q.docs.forEach(d=>{let e=d.data();batch.set(doc(db,'users',currentUser.uid,'availability',e.date+'_'+e.start.replace(':','')+'_'+e.end.replace(':','')),{date:e.date,start:e.start,end:e.end,updatedAt:serverTimestamp()})});await batch.commit()}
 window.clearEvents=async()=>{if(!confirm('Alle eigenen Termine löschen?'))return;try{const q=await getDocs(collection(db,'users',currentUser.uid,'events'));let batch=writeBatch(db);q.docs.forEach(d=>batch.delete(d.ref));await batch.commit();await rebuildAvailability();toast('Termine gelöscht.')}catch(e){toast('Konnte Termine nicht löschen: '+e.message)}};
-window.importICS=ev=>{let file=ev.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=async()=>{let lines=String(reader.result).replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'').split('\n'),items=[],cur=null;for(let line of lines){if(line==='BEGIN:VEVENT')cur={};else if(line==='END:VEVENT'&&cur){if(cur.DTSTART&&cur.DTEND){let parse=v=>{let m=v.match(/(?:VALUE=DATE:)?(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);return m?{date:`${m[1]}-${m[2]}-${m[3]}`,time:m[4]?`${m[4]}:${m[5]}`:'00:00'}:null};let a=parse(cur.DTSTART),b=parse(cur.DTEND);if(a&&b&&a.date===b.date)items.push({title:(cur.SUMMARY||'Kalendertermin').replace(/\\,/g,','),date:a.date,start:a.time,end:b.time})}cur=null}else if(cur){let p=line.indexOf(':');if(p>0){let k=line.slice(0,p).split(';')[0],v=line.slice(p+1);cur[k]=v}}}try{for(const e of items){await addDoc(collection(db,'users',currentUser.uid,'events'),{...e,createdAt:serverTimestamp()});await publishAvailability(e.date,e.start,e.end)}toast(items.length+' Termine importiert.')}catch(err){toast('Importfehler: '+err.message)}ev.target.value=''};reader.readAsText(file)};
+let pendingICSProvider='apple';
+window.startICSImport=provider=>{pendingICSProvider=provider;$('icsFile').click()};
+$('importMonth').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+window.importICS=ev=>{
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ const month=$('importMonth').value;if(!month){toast('Bitte wähle zuerst einen Monat aus.');ev.target.value='';return}
+ const parts=month.split('-').map(Number),year=parts[0],monthNo=parts[1],monthStart=new Date(year,monthNo-1,1),monthEnd=new Date(year,monthNo,1);
+ const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const timeKey=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ const parseDate=(value,params)=>{
+  let m=value.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  m=value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+  if(!m)return null;
+  return m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+ };
+ const decode=s=>String(s||'Kalendertermin').replace(/\\n/gi,' ').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+ const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const lines=String(reader.result).replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'').split('\n'),raw=[];let current=null;
+   for(const line of lines){
+    if(line==='BEGIN:VEVENT'){current={};continue}
+    if(line==='END:VEVENT'&&current){raw.push(current);current=null;continue}
+    if(current){const p=line.indexOf(':');if(p>0){const left=line.slice(0,p).split(';'),key=left.shift().toUpperCase();current[key]={value:line.slice(p+1),params:left.join(';').toUpperCase()}}}
+   }
+   const records=[];
+   for(const item of raw){
+    if(!item.DTSTART||!item.DTEND)continue;
+    const start=parseDate(item.DTSTART.value,item.DTSTART.params),end=parseDate(item.DTEND.value,item.DTEND.params);if(!start||!end||end<=start)continue;
+    const rule=item.RRULE?Object.fromEntries(item.RRULE.value.split(';').map(x=>x.split('='))):null;
+    const freq=rule&&rule.FREQ,interval=Math.max(1,Number(rule&&rule.INTERVAL)||1),limit=Number(rule&&rule.COUNT)||1500,until=rule&&rule.UNTIL?parseDate(rule.UNTIL,''):null;
+    const candidates=[];let cursor=new Date(start),guard=0,occurrence=0;
+    while(cursor<monthEnd&&guard++<1500&&occurrence<limit){
+     if(until&&cursor>until)break;
+     let matches=!rule;
+     if(rule&&freq==='DAILY')matches=Math.floor((cursor-start)/86400000)%interval===0;
+     if(rule&&freq==='WEEKLY'){
+      const week=Math.floor((new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/604800000);
+      const days=rule.BYDAY?rule.BYDAY.split(',').map(x=>({SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6}[x.slice(-2)])):[start.getDay()];
+      matches=week%interval===0&&days.includes(cursor.getDay());
+     }
+     if(rule&&freq==='MONTHLY')matches=((cursor.getFullYear()-start.getFullYear())*12+cursor.getMonth()-start.getMonth())%interval===0&&cursor.getDate()===start.getDate();
+     if(rule&&freq==='YEARLY')matches=(cursor.getFullYear()-start.getFullYear())%interval===0&&cursor.getMonth()===start.getMonth()&&cursor.getDate()===start.getDate();
+     if(matches&&cursor>=start){occurrence++;candidates.push(new Date(cursor))}
+     if(!rule)break;
+     if(freq==='DAILY'||freq==='WEEKLY')cursor.setDate(cursor.getDate()+1);
+     else if(freq==='MONTHLY')cursor.setMonth(cursor.getMonth()+1);
+     else if(freq==='YEARLY')cursor.setFullYear(cursor.getFullYear()+1);
+     else break;
+    }
+    const duration=end-start,uid=item.UID?item.UID.value:(item.SUMMARY?item.SUMMARY.value:'event')+'-'+dateKey(start);
+    for(const occ of candidates){
+     const occEnd=new Date(occ.getTime()+duration);if(occEnd<=monthStart||occ>=monthEnd)continue;
+     let day=new Date(Math.max(occ.getTime(),monthStart.getTime()));
+     while(day<occEnd&&day<monthEnd){
+      const nextDay=new Date(day);nextDay.setHours(24,0,0,0);
+      const stop=new Date(Math.min(occEnd.getTime(),nextDay.getTime(),monthEnd.getTime()));
+      const allDay=item.DTSTART.params.includes('VALUE=DATE');
+      let from=allDay?'00:00':timeKey(day),to=allDay?'23:59':timeKey(stop);
+      if(to==='00:00'&&stop>day)to='23:59';
+      if(to>from)records.push({title:decode(item.SUMMARY&&item.SUMMARY.value),date:dateKey(day),start:from,end:to,uid});
+      day=nextDay;
+     }
+    }
+   }
+   const unique=new Map(records.map(e=>[e.uid+'|'+e.date+'|'+e.start+'|'+e.end,e]));
+   for(const e of unique.values()){
+    const id='ics_'+hash(pendingICSProvider+'|'+e.uid+'|'+e.date+'|'+e.start+'|'+e.end);
+    await setDoc(doc(db,'users',currentUser.uid,'events',id),{title:e.title,date:e.date,start:e.start,end:e.end,source:pendingICSProvider,sourceUid:e.uid,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});
+    await publishAvailability(e.date,e.start,e.end);
+   }
+   toast(unique.size+' Termine für '+month+' importiert bzw. aktualisiert.');renderEvents();
+  }catch(err){console.error(err);toast('Importfehler: '+err.message)}
+  finally{ev.target.value=''}
+ };
+ reader.readAsText(file);
+};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('groupSelect').addEventListener('change',renderCalendar);$('threshold').addEventListener('change',renderCalendar);
 </script>
