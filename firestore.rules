@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function memberOf(groupId) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberIds;
+    }
+    match /users/{userId} {
+      allow read, create, update: if signedIn() && request.auth.uid == userId;
+      allow delete: if false;
+      match /events/{eventId} { allow read, write: if signedIn() && request.auth.uid == userId; }
+      match /availability/{slotId} {
+        allow read: if signedIn();
+        allow create, update, delete: if signedIn() && request.auth.uid == userId;
+      }
+      match /groups/{groupId} { allow read: if signedIn() && request.auth.uid == userId; allow write: if false; }
+    }
+    match /groups/{groupId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.memberIds == [request.auth.uid];
+      allow update: if signedIn() && request.auth.uid in resource.data.memberIds
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+        && request.resource.data.memberIds.hasAll(resource.data.memberIds)
+        && request.resource.data.memberIds.size() <= resource.data.memberIds.size() + 1;
+      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+      match /proposals/{proposalId} {
+        allow read, create: if memberOf(groupId);
+        allow update, delete: if memberOf(groupId) && resource.data.createdBy == request.auth.uid;
+      }
+    }
+  }
+}
