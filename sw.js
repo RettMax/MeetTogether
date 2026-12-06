@@ -4,8 +4,8 @@ self.addEventListener('push', event => {
   const title = data.title || 'MeetTogether';
   const options = {
     body: data.body || 'Du hast eine neue Benachrichtigung.',
-    icon: './icons/meettogether.svg',
-    badge: './icons/meettogether.svg',
+    icon: './icons/meettogether-192.png',
+    badge: './icons/meettogether-192.png',
     tag: data.tag || 'meettogether',
     data: { url: data.url || self.registration.scope }
   };
