@@ -119,7 +119,7 @@ async function notifyMeeting(request, env) {
   const end = String(body.end || "");
   const place = String(body.place || "").trim().slice(0, 100);
   const action = body.action === "updated" ? "bearbeitetes Gruppentreffen" : "neues Gruppentreffen";
-  if (!title || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(start) || !/^\\d{2}:\\d{2}$/.test(end)) {
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
     throw new Error("Ungültige Treffen-Daten.");
   }
   const recipients = memberIds.filter(id => id !== ctx.uid);
