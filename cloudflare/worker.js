@@ -46,12 +46,23 @@ export default {
     }
 
     try {
-      const upstream = await fetch(url.toString(), {
+      const requestOptions = {
         method: "GET",
-        redirect: "follow",
+        redirect: "manual",
         headers: { "Accept": "text/calendar, text/plain;q=0.9, */*;q=0.1" },
         signal: AbortSignal.timeout(12000)
-      });
+      };
+      let upstream = await fetch(url.toString(), requestOptions);
+      if ([301, 302, 303, 307, 308].includes(upstream.status)) {
+        const location = upstream.headers.get("Location");
+        if (!location) return json({ error: "Invalid iCloud redirect" }, 502, origin);
+        const redirected = new URL(location, url);
+        const redirectAllowed = redirected.protocol === "https:" &&
+          (redirected.hostname === "icloud.com" || redirected.hostname.endsWith(".icloud.com")) &&
+          redirected.pathname.includes("/published/");
+        if (!redirectAllowed) return json({ error: "iCloud redirected to an unsupported host" }, 502, origin);
+        upstream = await fetch(redirected.toString(), requestOptions);
+      }
       if (!upstream.ok) return json({ error: "iCloud returned HTTP " + upstream.status }, 502, origin);
       const text = await upstream.text();
       if (text.length > MAX_BYTES) return json({ error: "Calendar file is too large" }, 413, origin);
