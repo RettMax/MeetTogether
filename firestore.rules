@@ -90,6 +90,15 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy == request.auth.uid;
       }
 
+      match /meetings/{meetingId}/responses/{userId} {
+        allow read: if memberOf(groupId);
+        allow create, update: if memberOf(groupId)
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['accepted', 'declined'];
+        allow delete: if memberOf(groupId) && request.auth.uid == userId;
+      }
+
       match /proposals/{proposalId} {
         allow read, create: if memberOf(groupId);
         allow update: if memberOf(groupId) && resource.data.createdBy == request.auth.uid;
