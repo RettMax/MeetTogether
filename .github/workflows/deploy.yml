@@ -1,0 +1,59 @@
+name: Deploy MeetTogether
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Generate Firebase configuration
+        env:
+          FIREBASE_AUTH: ${{ secrets.FIREBASE_AUTH }}
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_AUTH" || { echo 'FIREBASE_AUTH secret is missing'; exit 1; }
+          node <<'NODE'
+          const fs = require('fs');
+          const raw = process.env.FIREBASE_AUTH.trim();
+          let config;
+          try { config = JSON.parse(raw); }
+          catch {
+            const cleaned = raw
+              .replace(/^\s*export\s+const\s+\w+\s*=\s*/, '')
+              .replace(/^\s*const\s+\w+\s*=\s*/, '')
+              .replace(/;\s*$/, '')
+              .replace(/([{,]\s*)(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)\s*:/g, '$1"$2":')
+              .replace(/'/g, '"');
+            config = JSON.parse(cleaned);
+          }
+          for (const key of ['apiKey','authDomain','projectId','appId']) {
+            if (typeof config[key] !== 'string' || !config[key]) throw new Error('FIREBASE_AUTH missing ' + key);
+          }
+          fs.writeFileSync('firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';\\n');
+          NODE
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
