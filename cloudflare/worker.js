@@ -126,7 +126,7 @@ async function notifyMeeting(request, env) {
   const payload = {
     title: body.action === "updated" ? "Gruppentreffen geändert" : "Neues Gruppentreffen",
     body: groupName + ": " + title + " am " + date + " von " + start + " bis " + end + " Uhr" + (place ? " · " + place : ""),
-    url: "./"
+    url: "/MeetTogether/"
   };
   const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, payload)));
   return { ok: true, action, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0) };
@@ -151,7 +151,7 @@ async function notifyGroup(request, env) {
   const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, {
     title: "Neuer Terminvorschlag",
     body: groupName + ": " + date + " von " + start + " bis " + end + " Uhr",
-    url: "./"
+    url: "/MeetTogether/"
   })));
   return { ok: true, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0) };
 }
