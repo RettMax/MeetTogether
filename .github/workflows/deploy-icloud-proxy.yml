@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Worker dependencies
+        run: npm install --prefix cloudflare --omit=dev
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
