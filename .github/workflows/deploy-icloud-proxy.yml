@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'cloudflare/worker.js'
+      - 'cloudflare/wrangler.toml'
       - '.github/workflows/deploy-icloud-proxy.yml'
 jobs:
   deploy:
