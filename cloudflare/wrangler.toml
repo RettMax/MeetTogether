@@ -2,3 +2,10 @@ name = "meettogether-icloud-proxy"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "PUSH_SUBSCRIPTIONS"
+id = "d12147289d82460aa5442f0de556aaea"
+
+[vars]
+VAPID_SUBJECT = "mailto:helmhold.max@gmail.com"
