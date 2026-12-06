@@ -131,6 +131,41 @@ async function notifyMeeting(request, env) {
   const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, payload)));
   return { ok: true, action, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0), failed: results.reduce((n, x) => n + x.failed, 0), removed: results.reduce((n, x) => n + x.removed, 0) };
 }
+async function notifyMeetingResponse(request, env) {
+  const ctx = await authContext(request);
+  const body = await request.json();
+  const groupId = String(body.groupId || "");
+  const meetingId = String(body.meetingId || "");
+  const status = String(body.status || "");
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(groupId) || !/^[A-Za-z0-9_-]{10,100}$/.test(meetingId)) {
+    throw new Error("Ungültige Gruppe oder ungültiges Treffen.");
+  }
+  if (!["accepted", "declined", "pending"].includes(status)) throw new Error("Ungültige Rückmeldung.");
+  const groupDoc = await firestoreGet(ctx, "groups/" + encodeURIComponent(groupId));
+  const fields = groupDoc.fields || {};
+  const memberIds = fieldStrings(fields, "memberIds");
+  if (!memberIds.includes(ctx.uid)) throw new Error("Du bist kein Mitglied dieser Gruppe.");
+  const meetingDoc = await firestoreGet(ctx, "groups/" + encodeURIComponent(groupId) + "/meetings/" + encodeURIComponent(meetingId));
+  const meetingFields = meetingDoc.fields || {};
+  const groupName = fieldString(fields, "name") || "deiner Gruppe";
+  const meetingTitle = fieldString(meetingFields, "title") || "Gruppentreffen";
+  const date = fieldString(meetingFields, "date");
+  const start = fieldString(meetingFields, "start");
+  const end = fieldString(meetingFields, "end");
+  let memberName = "Ein Gruppenmitglied";
+  try {
+    const profileDoc = await firestoreGet(ctx, "publicProfiles/" + encodeURIComponent(ctx.uid));
+    memberName = fieldString(profileDoc.fields || {}, "displayName") || memberName;
+  } catch {}
+  const change = status === "accepted" ? "zugesagt" : status === "declined" ? "abgesagt" : "die Rückmeldung zurückgenommen";
+  const recipients = memberIds.filter(id => id !== ctx.uid);
+  const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, {
+    title: "Neue Rückmeldung zum Gruppentreffen",
+    body: groupName + ": " + memberName + " hat für „" + meetingTitle + "“ " + change + (date ? " (" + date + (start ? ", " + start + (end ? "–" + end : "") + " Uhr" : "") + ")" : "") + ".",
+    url: "/MeetTogether/"
+  })));
+  return { ok: true, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0), failed: results.reduce((n, x) => n + x.failed, 0) };
+}
 async function notifyGroup(request, env) {
   const ctx = await authContext(request);
   const body = await request.json();
@@ -161,14 +196,14 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST" || origin !== ALLOWED_ORIGIN) return json({ error: "Not allowed" }, 403, origin);
     const path = new URL(request.url).pathname;
-    if (path === "/push/subscribe" || path === "/push/notify-group" || path === "/push/notify-meeting") {
+    if (path === "/push/subscribe" || path === "/push/notify-group" || path === "/push/notify-meeting" || path === "/push/notify-meeting-response") {
       try {
         if (!env.PUSH_SUBSCRIPTIONS || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT) {
           return json({ error: "Push-Dienst ist noch nicht vollständig konfiguriert." }, 503, origin);
         }
         const result = path === "/push/subscribe"
           ? await saveSubscription(request, env)
-          : path === "/push/notify-meeting" ? await notifyMeeting(request, env) : await notifyGroup(request, env);
+          : path === "/push/notify-meeting" ? await notifyMeeting(request, env) : path === "/push/notify-meeting-response" ? await notifyMeetingResponse(request, env) : await notifyGroup(request, env);
         return json(result, 200, origin);
       } catch (error) {
         return json({ error: error.message || "Push-Anfrage fehlgeschlagen." }, 400, origin);
