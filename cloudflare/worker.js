@@ -129,7 +129,7 @@ async function notifyMeeting(request, env) {
     url: "/MeetTogether/"
   };
   const results = await Promise.all(recipients.map(uid => sendToUser(env, uid, payload)));
-  return { ok: true, action, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0) };
+  return { ok: true, action, recipients: recipients.length, sent: results.reduce((n, x) => n + x.sent, 0), failed: results.reduce((n, x) => n + x.failed, 0), removed: results.reduce((n, x) => n + x.removed, 0) };
 }
 async function notifyGroup(request, env) {
   const ctx = await authContext(request);
